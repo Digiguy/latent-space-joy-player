@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latent-Space Affective Sonification (9–10 Joy Proxy)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #07090f;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom sleek scientific range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2px solid rgba(251, 191, 36, 0.9);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.55);
+      margin-top: -6px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.85);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2px solid rgba(251, 191, 36, 0.9);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.55);
+      transition: transform 0.15s ease;
+    }
+
+    /* Affective scale track gradient */
+    #scaleSlider::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, #64748b 0%, #818cf8 35%, #f472b6 70%, #fbbf24 100%);
+    }
+    #scaleSlider::-moz-range-track {
+      background: linear-gradient(90deg, #64748b 0%, #818cf8 35%, #f472b6 70%, #fbbf24 100%);
+    }
+
+    /* Subtle scrollbar for mobile control drawer */
+    .glass-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .glass-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-100 select-none">
+  <!-- Full-Bleed Real-Time Audio-Reactive Visualizer Canvas -->
+  <canvas id="visualizerCanvas" class="fixed inset-0 w-full h-full block"></canvas>
+
+  <!-- Subtle Vignette for UI Legibility -->
+  <div class="fixed inset-0 pointer-events-none bg-gradient-to-b from-slate-950/45 via-transparent to-slate-950/65"></div>
+
+  <!-- Top Bar: Title + Live Telemetry + Collapse Toggle -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-5 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+    <!-- Title Badge -->
+    <div class="pointer-events-auto flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-950/65 backdrop-blur-xl border border-white/10 shadow-2xl">
+      <div id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 transition-colors duration-300"></div>
+      <div>
+        <h1 class="text-xs sm:text-sm font-semibold tracking-wide text-white leading-tight">
+          Latent-Space Affective Sonification
+        </h1>
+        <p class="text-[10px] sm:text-xs font-mono text-slate-400">
+          9–10 Joy Proxy &bull; Pure Web Audio Synthesis
+        </p>
+      </div>
+    </div>
+
+    <!-- Live Scientific Telemetry Strip -->
+    <div class="pointer-events-auto hidden md:flex items-center gap-4 px-4 py-2 rounded-2xl bg-slate-950/65 backdrop-blur-xl border border-white/10 shadow-2xl font-mono text-xs">
+      <div class="flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Centroid</span>
+        <span id="telCentroid" class="text-amber-300 font-semibold">--- Hz</span>
+      </div>
+      <div class="w-px h-6 bg-white/10"></div>
+      <div class="flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Entropy</span>
+        <span id="telEntropy" class="text-pink-300 font-semibold">-.-- bits</span>
+      </div>
+      <div class="w-px h-6 bg-white/10"></div>
+      <div class="flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Coherence</span>
+        <span id="telCoherence" class="text-sky-300 font-semibold">-- %</span>
+      </div>
+      <div class="w-px h-6 bg-white/10"></div>
+      <div class="flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Affective Scale</span>
+        <span id="telScale" class="text-emerald-300 font-semibold">9.5 / 10</span>
+      </div>
+    </div>
+
+    <!-- Panel Collapse Toggle -->
+    <button
+      id="togglePanelBtn"
+      type="button"
+      aria-label="Toggle Controls Panel"
+      class="pointer-events-auto px-3.5 py-2.5 rounded-2xl bg-slate-950/65 hover:bg-slate-900/80 active:scale-95 backdrop-blur-xl border border-white/10 text-xs font-medium text-slate-200 flex items-center gap-2 transition shadow-xl"
+    >
+      <svg id="toggleIcon" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+      <span id="toggleLabel">Hide Controls</span>
+    </button>
+  </header>
+
+  <!-- Main Scientific Control Overlay (Bottom-Left / Responsive Bottom Drawer) -->
+  <aside
+    id="controlPanel"
+    class="fixed bottom-3 left-3 right-3 sm:left-5 sm:right-auto sm:bottom-5 sm:w-[400px] z-20 rounded-3xl bg-slate-950/75 backdrop-blur-2xl border border-white/12 shadow-2xl p-4 sm:p-5 transition-all duration-300 ease-out max-h-[78vh] overflow-y-auto glass-scroll"
+  >
+    <!-- Mobile Telemetry Row -->
+    <div class="grid grid-cols-4 gap-2 mb-4 pb-3 border-b border-white/10 md:hidden font-mono text-[11px] text-center">
+      <div>
+        <div class="text-[9px] uppercase text-slate-400">Centroid</div>
+        <div id="telCentroidMob" class="text-amber-300 font-semibold">---</div>
+      </div>
+      <div>
+        <div class="text-[9px] uppercase text-slate-400">Entropy</div>
+        <div id="telEntropyMob" class="text-pink-300 font-semibold">-.--</div>
+      </div>
+      <div>
+        <div class="text-[9px] uppercase text-slate-400">Coherence</div>
+        <div id="telCoherenceMob" class="text-sky-300 font-semibold">--%</div>
+      </div>
+      <div>
+        <div class="text-[9px] uppercase text-slate-400">Scale</div>
+        <div id="telScaleMob" class="text-emerald-300 font-semibold">9.5</div>
+      </div>
+    </div>
+
+    <!-- Primary Transport & Volume -->
+    <div class="flex items-center gap-3 mb-4">
+      <button
+        id="playPauseBtn"
+        type="button"
+        class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-pink-500 to-fuchsia-500 hover:brightness-110 active:scale-[0.98] text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-pink-500/25 transition"
+      >
+        <svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <svg id="pauseIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24">
+          <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+        </svg>
+        <span id="playPauseLabel">Play Soundscape</span>
+      </button>
+
+      <!-- Master Volume -->
+      <div class="w-28 sm:w-32 flex flex-col gap-1">
+        <div class="flex justify-between text-[10px] font-mono text-slate-400">
+          <span>VOL</span>
+          <span id="volVal">75%</span>
+        </div>
+        <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.75" class="w-full" />
+      </div>
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="grid grid-cols-2 gap-2 mb-5">
+      <button
+        id="presetAmbiguity"
+        type="button"
+        class="py-2.5 px-3 rounded-xl text-left border border-white/10 bg-white/5 hover:bg-white/10 transition active:scale-[0.98]"
+      >
+        <div class="text-[11px] font-mono font-semibold text-indigo-300">5.5 &mdash; Ambiguity</div>
+        <div class="text-[10px] text-slate-400 truncate">Qwen Baseline</div>
+      </button>
+      <button
+        id="presetJoy"
+        type="button"
+        class="py-2.5 px-3 rounded-xl text-left border border-amber-400/60 bg-amber-400/15 hover:bg-amber-400/20 transition active:scale-[0.98]"
+      >
+        <div class="text-[11px] font-mono font-semibold text-amber-300">9.5 &mdash; Latent Joy</div>
+        <div class="text-[10px] text-amber-200/75 truncate">Target Proxy</div>
+      </button>
+    </div>
+
+    <!-- Primary Slider: Affective Scale -->
+    <div class="mb-5">
+      <div class="flex items-baseline justify-between mb-1.5">
+        <label for="scaleSlider" class="text-xs font-medium text-slate-200">
+          Affective Scale
+        </label>
+        <span id="scaleReadout" class="font-mono text-xs font-semibold text-amber-300">
+          9.5 &middot; Radiant Lydian Bloom
+        </span>
+      </div>
+      <input id="scaleSlider" type="range" min="5.5" max="10.0" step="0.05" value="9.5" class="w-full" />
+      <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+        <span>5.5 Entropy</span>
+        <span>7.8 Transition</span>
+        <span>10.0 Peak Joy</span>
+      </div>
+    </div>
+
+    <!-- Fine-Tune Sliders -->
+    <div class="space-y-3.5 pt-3 border-t border-white/10">
+      <div>
+        <div class="flex justify-between text-[11px] mb-1">
+          <label for="brightnessSlider" class="text-slate-300">Spectral Brightness</label>
+          <span id="brightnessVal" class="font-mono text-slate-400">72%</span>
+        </div>
+        <input id="brightnessSlider" type="range" min="0" max="1" step="0.01" value="0.72" class="w-full" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[11px] mb-1">
+          <label for="densitySlider" class="text-slate-300">Sparkle Density</label>
+          <span id="densityVal" class="font-mono text-slate-400">68%</span>
+        </div>
+        <input id="densitySlider" type="range" min="0" max="1" step="0.01" value="0.68" class="w-full" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[11px] mb-1">
+          <label for="convergenceSlider" class="text-slate-300">Harmonic Convergence</label>
+          <span id="convergenceVal" class="font-mono text-slate-400">85%</span>
+        </div>
+        <input id="convergenceSlider" type="range" min="0" max="1" step="0.01" value="0.85" class="w-full" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- Inline Status Message Box (Zero alert() usage) -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-slate-200 backdrop-blur-md shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script>
+    /**
+     * Latent-Space Affective Sonification (9–10 Joy Proxy)
+     * 100% Pure Web Audio API + Real-Time HTML5 Canvas Probabilistic Flow Field
+     */
+
+    // =========================================================================
+    // 1. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      isPlaying: false,
+      scale: 9.5,            // 5.5 (Ambiguity) -> 10.0 (Peak Latent Joy)
+      volume: 0.75,          // 0.0 -> 1.0
+      brightness: 0.72,      // 0.0 -> 1.0
+      density: 0.68,         // 0.0 -> 1.0
+      convergence: 0.85,     // 0.0 -> 1.0
+      panelCollapsed: false,
+    };
+
+    // Normalized joy factor: 0.0 at scale 5.5, 1.0 at scale 10.0
+    function getJoyFactor() {
+      return Math.max(0, Math.min(1, (state.scale - 5.5) / 4.5));
+    }
+
+    // Just-intonation C Lydian / Major-9th overtone field (Hz)
+    // C3, G3, D4, E4, B4, F#5, G5
+    const JOY_FREQS = [
+      130.81,           // C3 (1/1)
+      130.81 * 1.5,     // G3 (3/2)
+      130.81 * 2.25,    // D4 (9/4)
+      130.81 * 2.5,     // E4 (5/2)
+      130.81 * 3.75,    // B4 (15/4)
+      130.81 * 5.625,   // F#5 (45/8)
+      130.81 * 6.0,     // G5 (6/1)
+    ];
+
+    // Unresolved, microtonally detuned interstitial clusters (Hz)
+    const AMBIGUITY_FREQS = [
+      130.81,   // C3 anchor
+      139.40,   // microtonal minor 2nd
+      184.20,   // tritone tension
+      221.50,   // unresolved suspended
+      276.80,   // detuned upper cluster
+      368.10,   // hazy tritone overtone
+      416.40,   // muted interstitial partial
+    ];
+
+    // Upper harmonic sparkle pools
+    const JOY_SPARKLE_FREQS = [
+      523.25, 587.33, 659.25, 739.99, 783.99, 880.00, 987.77,
+      1046.50, 1174.66, 1318.51, 1479.98, 1567.98, 1975.53
+    ];
+    const AMBIGUITY_SPARKLE_FREQS = [
+      246.94, 277.18, 311.13, 369.99, 415.30, 466.16, 554.37, 622.25
+    ];
+
+    // =========================================================================
+    // 2. WEB AUDIO ENGINE
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let compressor = null;
+    let analyser = null;
+    let dryBus = null;
+    let reverbSend = null;
+    let convolver = null;
+    let padFilter = null;
+    let padLfo = null;
+    let padLfoGain = null;
+    let shimmerFilter = null;
+    let shimmerGain = null;
+    let shimmerLfo = null;
+    let padVoices = [];
+    let grainTimer = null;
+
+    // FFT buffers
+    let freqData = null;
+    let timeData = null;
+
+    /**
+     * Generates a lush 3.5-second synthetic stereo impulse response buffer
+     * using exponentially decaying lowpass-smoothed stereo noise.
+     */
+    function createImpulseResponse(ctx, duration = 3.5, decay = 2.8) {
+      const sampleRate = ctx.sampleRate;
+      const length = Math.floor(sampleRate * duration);
+      const impulse = ctx.createBuffer(2, length, sampleRate);
+
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < length; i++) {
+          const t = i / length;
+          // Smooth fade-in over first 18ms to avoid harsh pre-delay clicks
+          const attack = Math.min(1, i / (sampleRate * 0.018));
+          const env = attack * Math.pow(1 - t, decay);
+          const white = Math.random() * 2 - 1;
+          // Progressive high-frequency damping over time for warm tail
+          const alpha = 0.25 * (1 - t * 0.75);
+          lp = lp + alpha * (white - lp);
+          data[i] = lp * env * 1.4;
+        }
+      }
+      return impulse;
+    }
+
+    /**
+     * Generates a seamless 4-second stereo pink noise buffer for the airy shimmer layer.
+     */
+    function createPinkNoiseBuffer(ctx, duration = 4.0) {
+      const sampleRate = ctx.sampleRate;
+      const length = Math.floor(sampleRate * duration);
+      const buffer = ctx.createBuffer(2, length, sampleRate);
+
+      for (let ch = 0; ch < 2; ch++) {
+        const out = buffer.getChannelData(ch);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.035;
+          b6 = white * 0.115926;
+        }
+      }
+      return buffer;
+    }
+
+    /**
+     * Initializes the complete Web Audio graph on first user gesture.
+     */
+    function initAudioEngine() {
+      if (audioCtx) return;
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      // Master Chain: Compressor -> Master Gain -> Analyser -> Destination
+      compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -14;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 4;
+      compressor.attack.value = 0.015;
+      compressor.release.value = 0.25;
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.84;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      timeData = new Uint8Array(analyser.fftSize);
+
+      compressor.connect(masterGain);
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      // Dry / Wet Reverb Buses
+      dryBus = audioCtx.createGain();
+      dryBus.gain.value = 0.62;
+      dryBus.connect(compressor);
+
+      reverbSend = audioCtx.createGain();
+      reverbSend.gain.value = 0.58;
+
+      convolver = audioCtx.createConvolver();
+      convolver.buffer = createImpulseResponse(audioCtx, 3.5, 2.7);
+      reverbSend.connect(convolver);
+      convolver.connect(compressor);
+
+      // Continuous Resonant Harmonic Field (Warm Pad)
+      padFilter = audioCtx.createBiquadFilter();
+      padFilter.type = 'lowpass';
+      padFilter.Q.value = 1.1;
+      padFilter.frequency.value = 1400;
+
+      const padOut = audioCtx.createGain();
+      padOut.gain.value = 0.42;
+      padFilter.connect(padOut);
+      padOut.connect(dryBus);
+      padOut.connect(reverbSend);
+
+      // Slow breathing LFO modulating pad lowpass cutoff
+      padLfo = audioCtx.createOscillator();
+      padLfo.type = 'sine';
+      padLfo.frequency.value = 0.11;
+      padLfoGain = audioCtx.createGain();
+      padLfoGain.gain.value = 320;
+      padLfo.connect(padLfoGain);
+      padLfoGain.connect(padFilter.frequency);
+      padLfo.start();
+
+      // 7 Layered Sine & Soft Triangle Oscillators
+      const panPositions = [-0.65, -0.4, -0.15, 0.0, 0.2, 0.45, 0.7];
+      const baseGains = [0.22, 0.17, 0.15, 0.14, 0.12, 0.09, 0.09];
+
+      padVoices = JOY_FREQS.map((_, idx) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+
+        const voiceGain = audioCtx.createGain();
+        voiceGain.gain.value = baseGains[idx];
+
+        const panner = audioCtx.createStereoPanner();
+        panner.pan.value = panPositions[idx];
+
+        osc.connect(voiceGain);
+        voiceGain.connect(panner);
+        panner.connect(padFilter);
+        osc.start();
+
+        return {
+          osc,
+          gain: voiceGain,
+          panner,
+          detuneDir: idx % 2 === 0 ? 1 : -1,
+          detuneScale: 0.6 + (idx * 0.22),
+        };
+      });
+
+      // Subtle Airy Shimmer Layer (Bandpass-filtered pink noise + slow swell)
+      const noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = createPinkNoiseBuffer(audioCtx, 4.0);
+      noiseSource.loop = true;
+
+      shimmerFilter = audioCtx.createBiquadFilter();
+      shimmerFilter.type = 'bandpass';
+      shimmerFilter.frequency.value = 1800;
+      shimmerFilter.Q.value = 1.4;
+
+      shimmerGain = audioCtx.createGain();
+      shimmerGain.gain.value = 0.08;
+
+      shimmerLfo = audioCtx.createOscillator();
+      shimmerLfo.type = 'sine';
+      shimmerLfo.frequency.value = 0.07;
+      const shimmerLfoGain = audioCtx.createGain();
+      shimmerLfoGain.gain.value = 0.035;
+      shimmerLfo.connect(shimmerLfoGain);
+      shimmerLfoGain.connect(shimmerGain.gain);
+      shimmerLfo.start();
+
+      noiseSource.connect(shimmerFilter);
+      shimmerFilter.connect(shimmerGain);
+      shimmerGain.connect(reverbSend);
+      noiseSource.start();
+
+      updateAudioParameters(true);
+    }
+
+    /**
+     * Smoothly updates all continuous synthesis parameters without clicks or zipper noise.
+     */
+    function updateAudioParameters(immediate = false) {
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const tc = immediate ? 0.02 : 0.18;
+      const joy = getJoyFactor();
+
+      // 1. Update 7 harmonic pad voices
+      const spreadCents = (1 - state.convergence) * 28 + (1 - joy) * 14 + 3.5;
+      padVoices.forEach((v, idx) => {
+        const targetFreq = AMBIGUITY_FREQS[idx] + (JOY_FREQS[idx] - AMBIGUITY_FREQS[idx]) * joy;
+        v.osc.frequency.setTargetAtTime(targetFreq, now, tc);
+        v.osc.detune.setTargetAtTime(v.detuneDir * v.detuneScale * spreadCents, now, tc);
+      });
+
+      // 2. Update Pad Lowpass Filter & Breathing LFO
+      // Low and hazy at 5.5, open and radiant at 9.5-10.0
+      const baseCutoff = 420 + joy * 1850;
+      const brightMult = 0.45 + state.brightness * 1.45;
+      const cutoff = Math.min(7200, Math.max(240, baseCutoff * brightMult));
+      padFilter.frequency.setTargetAtTime(cutoff, now, tc);
+
+      const lfoRate = 0.06 + joy * 0.11;
+      padLfo.frequency.setTargetAtTime(lfoRate, now, tc);
+      padLfoGain.gain.setTargetAtTime(120 + joy * 420 * state.brightness, now, tc);
+
+      // 3. Update Airy Shimmer Layer
+      const shimmerFreq = 650 + joy * 2100 + state.brightness * 900;
+      shimmerFilter.frequency.setTargetAtTime(shimmerFreq, now, tc);
+      shimmerGain.gain.setTargetAtTime(0.03 + joy * 0.075 * state.brightness, now, tc);
+
+      // 4. Update Master Volume if playing
+      if (state.isPlaying) {
+        masterGain.gain.setTargetAtTime(state.volume * 0.85, now, 0.08);
+      }
+    }
+
+    /**
+     * Fires a single probabilistic micro-grain (pure sine + soft 2nd harmonic)
+     * with smooth attack/decay, stereo pan, pitch bloom/drift, and visual bloom trigger.
+     */
+    function triggerGranularSparkle() {
+      if (!audioCtx || !state.isPlaying) return;
+
+      const now = audioCtx.currentTime;
+      const joy = getJoyFactor();
+
+      // Choose pitch pool probabilistically based on joy factor
+      const useJoyPool = Math.random() < (0.15 + joy * 0.85);
+      const pool = useJoyPool ? JOY_SPARKLE_FREQS : AMBIGUITY_SPARKLE_FREQS;
+      const baseFreq = pool[Math.floor(Math.random() * pool.length)];
+
+      // Microtonal jitter reduced by Harmonic Convergence
+      const jitterCents = (Math.random() * 2 - 1) * (1 - state.convergence) * 35;
+      const startFreq = baseFreq * Math.pow(2, jitterCents / 1200);
+
+      // Upward pitch bloom (+10 to +35 cents) at high joy; downward drift (-15 to -35 cents) at low joy
+      const pitchShiftCents = joy > 0.45
+        ? (10 + Math.random() * 25) * joy
+        : -(15 + Math.random() * 20) * (1 - joy);
+      const endFreq = startFreq * Math.pow(2, pitchShiftCents / 1200);
+
+      const attack = 0.025 + Math.random() * 0.035; // 25–60ms
+      const decay = 0.7 + Math.random() * 1.5;      // 0.7–2.2s
+      const peakGain = (0.028 + Math.random() * 0.042) * (0.55 + state.brightness * 0.65);
+
+      // Fundamental sine
+      const osc1 = audioCtx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(startFreq, now);
+      osc1.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + attack + decay);
+
+      // Soft 2nd harmonic partial
+      const osc2 = audioCtx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(startFreq * 2, now);
+      osc2.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq * 2), now + attack + decay);
+
+      const osc2Gain = audioCtx.createGain();
+      osc2Gain.gain.value = 0.18 + joy * 0.16;
+
+      // Envelope
+      const env = audioCtx.createGain();
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(peakGain, now + attack);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay);
+
+      // Stereo Pan
+      const panVal = (Math.random() * 2 - 1) * 0.85;
+      const panner = audioCtx.createStereoPanner();
+      panner.pan.value = panVal;
+
+      osc1.connect(env);
+      osc2.connect(osc2Gain);
+      osc2Gain.connect(env);
+      env.connect(panner);
+      panner.connect(reverbSend);
+      panner.connect(dryBus);
+
+      osc1.start(now);
+      osc2.start(now);
+      const stopTime = now + attack + decay + 0.05;
+      osc1.stop(stopTime);
+      osc2.stop(stopTime);
+
+      // Spawn corresponding radiant starburst/bokeh bloom on canvas
+      const pitchNorm = Math.min(1, Math.max(0, (Math.log2(startFreq) - 7.8) / 3.2));
+      spawnBloom(panVal, pitchNorm, peakGain * 14, joy);
+    }
+
+    /**
+     * Recursive probabilistic scheduler for granular sparkles.
+     */
+    function scheduleNextGrain() {
+      if (!state.isPlaying) return;
+
+      const joy = getJoyFactor();
+      // Higher density & higher joy => faster effervescent sparkles
+      const densityFactor = 0.15 + state.density * 1.45;
+      const meanIntervalMs = (1150 - joy * 780) / densityFactor;
+      const delayMs = Math.max(95, meanIntervalMs * (0.45 + Math.random() * 1.1));
+
+      grainTimer = setTimeout(() => {
+        if (state.isPlaying) {
+          triggerGranularSparkle();
+          scheduleNextGrain();
+        }
+      }, delayMs);
+    }
+
+    async function togglePlayback() {
+      try {
+        initAudioEngine();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        if (!state.isPlaying) {
+          state.isPlaying = true;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+          masterGain.gain.linearRampToValueAtTime(state.volume * 0.85, now + 0.65);
+          updateAudioParameters();
+          scheduleNextGrain();
+          updatePlayUI();
+        } else {
+          state.isPlaying = false;
+          if (grainTimer) clearTimeout(grainTimer);
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.45);
+          updatePlayUI();
+        }
+      } catch (err) {
+        showToast('Audio initialization blocked: ' + err.message);
+      }
+    }
+
+    // =========================================================================
+    // 3. REAL-TIME AUDIO-REACTIVE VISUALIZER (HTML5 CANVAS)
+    // =========================================================================
+    const canvas = document.getElementById('visualizerCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    // Color palettes for interpolation (RGB)
+    const AMBIGUITY_PALETTE = [
+      [115, 148, 128], // muted sage green
+      [96, 124, 158],  // dusty blue
+      [142, 126, 168], // hazy lavender
+      [176, 108, 148], // soft magenta
+      [88, 118, 124],  // muted teal
+    ];
+
+    const JOY_PALETTE = [
+      [255, 206, 68],  // sunburst gold
+      [255, 134, 48],  // fiery amber
+      [255, 102, 158], // sunrise pink
+      [236, 56, 188],  // radiant magenta
+      [72, 208, 255],  // bright sky-blue / emerald highlight
+    ];
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function getBlendedColor(index, joy, alpha = 1) {
+      const cA = AMBIGUITY_PALETTE[index % AMBIGUITY_PALETTE.length];
+      const cJ = JOY_PALETTE[index % JOY_PALETTE.length];
+      const r = Math.round(lerp(cA[0], cJ[0], joy));
+      const g = Math.round(lerp(cA[1], cJ[1], joy));
+      const b = Math.round(lerp(cA[2], cJ[2], joy));
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    // Flow-field particles
+    const PARTICLE_COUNT = 220;
+    const particles = [];
+
+    function initParticles() {
+      particles.length = 0;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: 0,
+          vy: 0,
+          size: 1.5 + Math.random() * 3.8,
+          colorIdx: i % 5,
+          life: Math.random() * 200,
+          maxLife: 160 + Math.random() * 220,
+        });
+      }
+    }
+
+    // Granular starburst/bokeh blooms
+    const blooms = [];
+
+    function spawnBloom(panVal, pitchNorm, intensity, joy) {
+      const x = width * (0.5 + panVal * 0.42 + (Math.random() - 0.5) * 0.08);
+      const y = height * (0.78 - pitchNorm * 0.58 + (Math.random() - 0.5) * 0.1);
+      blooms.push({
+        x,
+        y,
+        radius: 6,
+        maxRadius: 48 + intensity * 65 + joy * 45,
+        alpha: 0.75,
+        colorIdx: Math.floor(Math.random() * 5),
+        joy,
+        rays: joy > 0.5 ? 6 + Math.floor(Math.random() * 6) : 0,
+        rot: Math.random() * Math.PI * 2,
+      });
+    }
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (particles.length === 0) initParticles();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // =========================================================================
+    // 4. SCIENTIFIC TELEMETRY COMPUTATION (DIRECTLY FROM ANALYSER FFT)
+    // =========================================================================
+    let frameCount = 0;
+    let audioEnergy = { bass: 0, mid: 0, high: 0 };
+
+    function computeAudioMetrics() {
+      if (!analyser || !state.isPlaying) {
+        audioEnergy.bass *= 0.94;
+        audioEnergy.mid *= 0.94;
+        audioEnergy.high *= 0.94;
+        return null;
+      }
+
+      analyser.getByteFrequencyData(freqData);
+      const binCount = freqData.length;
+      const nyquist = audioCtx.sampleRate / 2;
+      const binHz = nyquist / binCount;
+
+      let totalMag = 0;
+      let weightedFreqSum = 0;
+      let bassSum = 0, midSum = 0, highSum = 0;
+      let powerSum = 0;
+
+      // First pass: band energies, centroid, total power
+      for (let i = 1; i < binCount; i++) {
+        const val = freqData[i] / 255;
+        const power = val * val;
+        totalMag += val;
+        powerSum += power;
+        weightedFreqSum += val * (i * binHz);
+
+        const freq = i * binHz;
+        if (freq < 280) bassSum += val;
+        else if (freq < 1800) midSum += val;
+        else if (freq < 8000) highSum += val;
+      }
+
+      audioEnergy.bass = lerp(audioEnergy.bass, Math.min(1, bassSum / 14), 0.15);
+      audioEnergy.mid = lerp(audioEnergy.mid, Math.min(1, midSum / 45), 0.15);
+      audioEnergy.high = lerp(audioEnergy.high, Math.min(1, highSum / 85), 0.15);
+
+      if (totalMag < 0.001 || powerSum < 0.00001) return null;
+
+      const centroid = weightedFreqSum / totalMag;
+
+      // Second pass: Shannon Spectral Entropy (bits)
+      let entropy = 0;
+      for (let i = 1; i < binCount; i++) {
+        const val = freqData[i] / 255;
+        const p = (val * val) / powerSum;
+        if (p > 1e-9) {
+          entropy -= p * Math.log2(p);
+        }
+      }
+
+      // Harmonic Coherence (%): inverse normalized entropy blended with convergence
+      const maxEntropy = Math.log2(binCount);
+      const spectralOrder = Math.max(0, 1 - entropy / (maxEntropy * 0.85));
+      const coherence = Math.min(99, Math.max(12, Math.round((spectralOrder * 0.65 + state.convergence * 0.35) * 100)));
+
+      return { centroid, entropy, coherence };
+    }
+
+    // =========================================================================
+    // 5. MAIN ANIMATION LOOP
+    // =========================================================================
+    let simTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      simTime += 0.008 + audioEnergy.mid * 0.012;
+      frameCount++;
+
+      const joy = getJoyFactor();
+      const metrics = computeAudioMetrics();
+
+      // Update telemetry DOM every 8 frames for crisp readability
+      if (frameCount % 8 === 0) {
+        updateTelemetryUI(metrics);
+      }
+
+      // Translucent trail fade (warmer deep plum/amber at high joy, cool slate at 5.5)
+      const bgR = Math.round(lerp(11, 22, joy));
+      const bgG = Math.round(lerp(16, 10, joy));
+      const bgB = Math.round(lerp(22, 20, joy));
+      ctx.fillStyle = `rgba(${bgR}, ${bgG}, ${bgB}, 0.09)`;
+      ctx.fillRect(0, 0, width, height);
+
+      // Ambient radial core glow responding to bass & joy
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const coreRadius = Math.max(width, height) * (0.42 + audioEnergy.bass * 0.18);
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, coreRadius);
+      grad.addColorStop(0, getBlendedColor(0, joy, 0.06 + audioEnergy.bass * 0.07));
+      grad.addColorStop(0.5, getBlendedColor(2, joy, 0.03 + audioEnergy.mid * 0.04));
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Update & draw probabilistic flow-field ribbons
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      const speedMult = 0.65 + joy * 1.15 + audioEnergy.mid * 1.6;
+      const fieldScale = 0.0032;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const prevX = p.x;
+        const prevY = p.y;
+
+        // Curl-like swirling angle
+        const nx = p.x * fieldScale;
+        const ny = p.y * fieldScale;
+        const swirlAngle =
+          Math.sin(nx * 1.7 + simTime) * Math.cos(ny * 1.7 - simTime * 0.7) * Math.PI * 2 +
+          Math.cos((nx - ny) * 1.2 + simTime * 0.5) * Math.PI;
+
+        // At 5.5: circling eddies; at 9.5-10.0: upward & outward blooming spirals
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        const radialAngle = Math.atan2(dy, dx);
+        const outwardBias = joy * 0.55;
+        const upwardBias = -joy * 0.65;
+
+        p.vx = lerp(p.vx, Math.cos(swirlAngle) * (1 - outwardBias * 0.4) + Math.cos(radialAngle) * outwardBias, 0.08);
+        p.vy = lerp(p.vy, Math.sin(swirlAngle) * (1 - outwardBias * 0.4) + Math.sin(radialAngle) * outwardBias + upwardBias * 0.45, 0.08);
+
+        p.x += p.vx * speedMult * 2.1;
+        p.y += p.vy * speedMult * 2.1;
+        p.life++;
+
+        // Wrap / respawn softly
+        if (p.x < -20 || p.x > width + 20 || p.y < -20 || p.y > height + 20 || p.life > p.maxLife) {
+          if (joy > 0.5 && Math.random() < 0.45) {
+            // Spawn near lower/center to bloom upward & outward
+            p.x = cx + (Math.random() - 0.5) * width * 0.6;
+            p.y = cy + (Math.random() - 0.3) * height * 0.6;
+          } else {
+            p.x = Math.random() * width;
+            p.y = Math.random() * height;
+          }
+          p.life = 0;
+          continue;
+        }
+
+        const lifeAlpha = Math.sin((p.life / p.maxLife) * Math.PI);
+        const alpha = lifeAlpha * (0.22 + joy * 0.28 + audioEnergy.high * 0.25);
+
+        ctx.strokeStyle = getBlendedColor(p.colorIdx, joy, alpha);
+        ctx.lineWidth = p.size * (0.7 + audioEnergy.bass * 0.9);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(prevX, prevY);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+
+      // Draw expanding granular starburst / bokeh blooms
+      for (let i = blooms.length - 1; i >= 0; i--) {
+        const b = blooms[i];
+        b.radius += (b.maxRadius - b.radius) * 0.055;
+        b.alpha *= 0.955;
+        b.rot += 0.012;
+
+        if (b.alpha < 0.015) {
+          blooms.splice(i, 1);
+          continue;
+        }
+
+        // Soft bokeh halo
+        const bGrad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.radius);
+        bGrad.addColorStop(0, getBlendedColor(b.colorIdx, b.joy, b.alpha * 0.9));
+        bGrad.addColorStop(0.45, getBlendedColor((b.colorIdx + 1) % 5, b.joy, b.alpha * 0.35));
+        bGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bGrad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate starburst rays at higher joy
+        if (b.rays > 0) {
+          ctx.strokeStyle = getBlendedColor(0, b.joy, b.alpha * 0.55);
+          ctx.lineWidth = 1.2;
+          for (let r = 0; r < b.rays; r++) {
+            const ang = b.rot + (r / b.rays) * Math.PI * 2;
+            const len = b.radius * 0.85;
+            ctx.beginPath();
+            ctx.moveTo(b.x, b.y);
+            ctx.lineTo(b.x + Math.cos(ang) * len, b.y + Math.sin(ang) * len);
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 6. UI BINDINGS & INTERACTIONS
+    // =========================================================================
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const playPauseLabel = document.getElementById('playPauseLabel');
+    const statusDot = document.getElementById('statusDot');
+
+    const scaleSlider = document.getElementById('scaleSlider');
+    const scaleReadout = document.getElementById('scaleReadout');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volVal = document.getElementById('volVal');
+    const brightnessSlider = document.getElementById('brightnessSlider');
+    const brightnessVal = document.getElementById('brightnessVal');
+    const densitySlider = document.getElementById('densitySlider');
+    const densityVal = document.getElementById('densityVal');
+    const convergenceSlider = document.getElementById('convergenceSlider');
+    const convergenceVal = document.getElementById('convergenceVal');
+
+    const presetAmbiguity = document.getElementById('presetAmbiguity');
+    const presetJoy = document.getElementById('presetJoy');
+    const togglePanelBtn = document.getElementById('togglePanelBtn');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const toggleLabel = document.getElementById('toggleLabel');
+    const controlPanel = document.getElementById('controlPanel');
+
+    const telCentroid = document.getElementById('telCentroid');
+    const telEntropy = document.getElementById('telEntropy');
+    const telCoherence = document.getElementById('telCoherence');
+    const telScale = document.getElementById('telScale');
+    const telCentroidMob = document.getElementById('telCentroidMob');
+    const telEntropyMob = document.getElementById('telEntropyMob');
+    const telCoherenceMob = document.getElementById('telCoherenceMob');
+    const telScaleMob = document.getElementById('telScaleMob');
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      setTimeout(() => box.classList.add('opacity-0'), 3200);
+    }
+
+    function getScaleLabel(val) {
+      if (val < 6.3) return 'Unresolved Entropy';
+      if (val < 7.5) return 'Interstitial Drift';
+      if (val < 8.8) return 'Warm Harmonic Lift';
+      return 'Radiant Lydian Bloom';
+    }
+
+    function updatePlayUI() {
+      if (state.isPlaying) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        playPauseLabel.textContent = 'Pause Soundscape';
+        statusDot.classList.remove('bg-slate-500');
+        statusDot.classList.add('bg-emerald-400', 'shadow-[0_0_10px_#34d399]');
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        playPauseLabel.textContent = 'Play Soundscape';
+        statusDot.classList.add('bg-slate-500');
+        statusDot.classList.remove('bg-emerald-400', 'shadow-[0_0_10px_#34d399]');
+      }
+    }
+
+    function updateScaleUI() {
+      const v = state.scale.toFixed(1);
+      scaleReadout.textContent = `${v} · ${getScaleLabel(state.scale)}`;
+      telScale.textContent = `${v} / 10`;
+      telScaleMob.textContent = v;
+
+      // Highlight active preset if near 5.5 or 9.5
+      const isAmb = state.scale <= 5.8;
+      const isJoy = state.scale >= 9.2;
+
+      presetAmbiguity.className = isAmb
+        ? 'py-2.5 px-3 rounded-xl text-left border border-indigo-400/60 bg-indigo-400/15 hover:bg-indigo-400/20 transition active:scale-[0.98]'
+        : 'py-2.5 px-3 rounded-xl text-left border border-white/10 bg-white/5 hover:bg-white/10 transition active:scale-[0.98]';
+
+      presetJoy.className = isJoy
+        ? 'py-2.5 px-3 rounded-xl text-left border border-amber-400/60 bg-amber-400/15 hover:bg-amber-400/20 transition active:scale-[0.98]'
+        : 'py-2.5 px-3 rounded-xl text-left border border-white/10 bg-white/5 hover:bg-white/10 transition active:scale-[0.98]';
+    }
+
+    function updateTelemetryUI(metrics) {
+      if (!metrics) {
+        telCentroid.textContent = '--- Hz';
+        telEntropy.textContent = '-.-- bits';
+        telCoherence.textContent = '-- %';
+        telCentroidMob.textContent = '---';
+        telEntropyMob.textContent = '-.--';
+        telCoherenceMob.textContent = '--%';
+        return;
+      }
+      const cStr = `${Math.round(metrics.centroid)} Hz`;
+      const eStr = `${metrics.entropy.toFixed(2)} bits`;
+      const hStr = `${metrics.coherence} %`;
+
+      telCentroid.textContent = cStr;
+      telEntropy.textContent = eStr;
+      telCoherence.textContent = hStr;
+      telCentroidMob.textContent = `${Math.round(metrics.centroid)}`;
+      telEntropyMob.textContent = metrics.entropy.toFixed(1);
+      telCoherenceMob.textContent = `${metrics.coherence}%`;
+    }
+
+    // Event Listeners
+    playPauseBtn.addEventListener('click', togglePlayback);
+
+    volumeSlider.addEventListener('input', (e) => {
+      state.volume = parseFloat(e.target.value);
+      volVal.textContent = `${Math.round(state.volume * 100)}%`;
+      updateAudioParameters();
+    });
+
+    scaleSlider.addEventListener('input', (e) => {
+      state.scale = parseFloat(e.target.value);
+      updateScaleUI();
+      updateAudioParameters();
+    });
+
+    brightnessSlider.addEventListener('input', (e) => {
+      state.brightness = parseFloat(e.target.value);
+      brightnessVal.textContent = `${Math.round(state.brightness * 100)}%`;
+      updateAudioParameters();
+    });
+
+    densitySlider.addEventListener('input', (e) => {
+      state.density = parseFloat(e.target.value);
+      densityVal.textContent = `${Math.round(state.density * 100)}%`;
+    });
+
+    convergenceSlider.addEventListener('input', (e) => {
+      state.convergence = parseFloat(e.target.value);
+      convergenceVal.textContent = `${Math.round(state.convergence * 100)}%`;
+      updateAudioParameters();
+    });
+
+    presetAmbiguity.addEventListener('click', () => {
+      state.scale = 5.5;
+      state.brightness = 0.35;
+      state.density = 0.32;
+      state.convergence = 0.30;
+      scaleSlider.value = state.scale;
+      brightnessSlider.value = state.brightness;
+      densitySlider.value = state.density;
+      convergenceSlider.value = state.convergence;
+      brightnessVal.textContent = '35%';
+      densityVal.textContent = '32%';
+      convergenceVal.textContent = '30%';
+      updateScaleUI();
+      updateAudioParameters();
+    });
+
+    presetJoy.addEventListener('click', () => {
+      state.scale = 9.5;
+      state.brightness = 0.78;
+      state.density = 0.72;
+      state.convergence = 0.88;
+      scaleSlider.value = state.scale;
+      brightnessSlider.value = state.brightness;
+      densitySlider.value = state.density;
+      convergenceSlider.value = state.convergence;
+      brightnessVal.textContent = '78%';
+      densityVal.textContent = '72%';
+      convergenceVal.textContent = '88%';
+      updateScaleUI();
+      updateAudioParameters();
+    });
+
+    togglePanelBtn.addEventListener('click', () => {
+      state.panelCollapsed = !state.panelCollapsed;
+      if (state.panelCollapsed) {
+        controlPanel.classList.add('translate-y-[120%]', 'opacity-0', 'pointer-events-none');
+        toggleIcon.classList.add('rotate-180');
+        toggleLabel.textContent = 'Show Controls';
+      } else {
+        controlPanel.classList.remove('translate-y-[120%]', 'opacity-0', 'pointer-events-none');
+        toggleIcon.classList.remove('rotate-180');
+        toggleLabel.textContent = 'Hide Controls';
+      }
+    });
+
+    // Start visual loop on load
+    window.onload = function () {
+      updateScaleUI();
+      animate();
+    };
+  </script>
+</body>
+</html>
