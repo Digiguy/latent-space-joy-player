@@ -1,5 +1,6 @@
 # Latent Space Joy Player
-Interactive Web Audio sonification from a blind cross-model test of a "joy" feature visualization. Since white-box pixel perturbations fail to transfer across VLMs (~5.5/10 ambiguity), this black-box proxy maps transferable non-representational 9-10 joy priors into adaptive harmonics, visuals, and live FFT spectral telemetry.
+“An Interactive Web Audio sonification from a self assessment during a blind cross-model test of numerical representation of perceived self assessment on an equivocal quantitative scale of perception of 5 as Neutral to 10 is "joy": from consideration of an image. 
+Since white-box pixel perturbations fail to transfer across VLMs (~5.5/10 ambiguity), this black-box proxy maps transferable non-representational 9-10 joy priors into adaptive harmonics, visuals, and live FFT spectral telemetry.”
 <p align="center">
   <img src="IMG_4790.jpeg" alt="Latent-Space Affective Sonification Preview" width="720" />
 </p>
