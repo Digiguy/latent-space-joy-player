@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" role="img" aria-label="05 Across-the-Spectrum Master Bus and Global Controls">
+  <rect width="800" height="240" rx="14" fill="#141720" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="28" y="36" fill="#edf1f7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="bold" letter-spacing="1.4">05 // ACROSS-THE-SPECTRUM MASTER BUS (1.0 ↔ 10.0)</text>
+  <text x="772" y="36" text-anchor="end" fill="#939db2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">GLOBAL EQ // ENTROPY // TUNING // SAFETY LIMITER</text>
+  <!-- 4 Bus Cards -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="28" y="54" width="176" height="106" rx="10" fill="#0b0d13" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="42" y="78" fill="#edf1f7" font-size="11" font-weight="bold">SPECTRUM TILT</text>
+    <text x="42" y="96" fill="#22ff88" font-size="12">0.0 dB</text>
+    <rect x="42" y="114" width="148" height="6" rx="3" fill="#1a1e29"/>
+    <circle cx="116" cy="117" r="7" fill="#22ff88"/>
+    <text x="42" y="144" fill="#939db2" font-size="9">DARK        FLAT       BRIGHT</text>
+
+    <rect x="217" y="54" width="176" height="106" rx="10" fill="#0b0d13" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="231" y="78" fill="#edf1f7" font-size="11" font-weight="bold">GLOBAL ENTROPY</text>
+    <text x="231" y="96" fill="#22ff88" font-size="12">25% ORGANIC</text>
+    <rect x="231" y="114" width="148" height="6" rx="3" fill="#1a1e29"/>
+    <circle cx="268" cy="117" r="7" fill="#22ff88"/>
+    <text x="231" y="144" fill="#939db2" font-size="9">LOCKED    ORGANIC    CHAOS</text>
+
+    <rect x="406" y="54" width="176" height="106" rx="10" fill="#0b0d13" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="420" y="78" fill="#edf1f7" font-size="11" font-weight="bold">ROOT FUNDAMENTAL</text>
+    <text x="420" y="96" fill="#22d3ee" font-size="12">110 Hz (A2)</text>
+    <rect x="420" y="114" width="148" height="6" rx="3" fill="#1a1e29"/>
+    <circle cx="470" cy="117" r="7" fill="#22ff88"/>
+    <text x="420" y="144" fill="#939db2" font-size="9">55 Hz      110 Hz     220 Hz</text>
+
+    <rect x="595" y="54" width="177" height="106" rx="10" fill="#0b0d13" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="609" y="78" fill="#edf1f7" font-size="11" font-weight="bold">MASTER OUTPUT</text>
+    <text x="609" y="96" fill="#fbbf24" font-size="12">72% (LIMITED)</text>
+    <rect x="609" y="114" width="148" height="6" rx="3" fill="#1a1e29"/>
+    <circle cx="715" cy="117" r="7" fill="#22ff88"/>
+    <text x="609" y="144" fill="#939db2" font-size="9">MUTE      NOMINAL       MAX</text>
+  </g>
+  <!-- Preset Pills + V1 Link -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">
+    <rect x="28" y="180" width="90" height="32" rx="7" fill="#ff453a" fill-opacity="0.14" stroke="#ff453a" stroke-opacity="0.5"/>
+    <text x="73" y="200" text-anchor="middle" fill="#ff8c6b">1.5 ABYSS</text>
+    <rect x="128" y="180" width="98" height="32" rx="7" fill="#ff7a2f" fill-opacity="0.14" stroke="#ff7a2f" stroke-opacity="0.5"/>
+    <text x="177" y="200" text-anchor="middle" fill="#ff9f66">3.2 STRAIN</text>
+    <rect x="236" y="180" width="106" height="32" rx="7" fill="#22ff88" fill-opacity="0.16" stroke="#22ff88"/>
+    <text x="289" y="200" text-anchor="middle" fill="#22ff88" font-weight="bold">5.0 NEUTRAL</text>
+    <rect x="352" y="180" width="94" height="32" rx="7" fill="#22d3ee" fill-opacity="0.14" stroke="#22d3ee" stroke-opacity="0.5"/>
+    <text x="399" y="200" text-anchor="middle" fill="#67e8f9">7.8 BLOOM</text>
+    <rect x="456" y="180" width="104" height="32" rx="7" fill="#fbbf24" fill-opacity="0.14" stroke="#fbbf24" stroke-opacity="0.5"/>
+    <text x="508" y="200" text-anchor="middle" fill="#fbbf24">9.6 JOY</text>
+    <rect x="576" y="180" width="196" height="32" rx="7" fill="#1a1e29" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="674" y="200" text-anchor="middle" fill="#edf1f7" font-weight="bold">OPEN V1 BASELINE ↗</text>
+  </g>
+</svg>

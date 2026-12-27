@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" role="img" aria-label="03 Center Stage FFT Visualizer and Live Telemetry">
+  <defs>
+    <radialGradient id="viz-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22ff88" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#22d3ee" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#07090d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="320" rx="14" fill="#141720" stroke="#ffffff" stroke-opacity="0.1"/>
+  <rect x="0" y="0" width="800" height="4" rx="2" fill="#22ff88"/>
+  <text x="28" y="38" fill="#22ff88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="bold" letter-spacing="1.6">03 // LIVE FFT SPECTRAL VISUALIZER &amp; TELEMETRY HUD</text>
+  <!-- Left: Circular Spectrum Canvas -->
+  <rect x="28" y="56" width="380" height="238" rx="12" fill="#07090d" stroke="#ffffff" stroke-opacity="0.1"/>
+  <circle cx="218" cy="176" r="96" fill="url(#viz-aura)"/>
+  <text x="44" y="78" fill="#22ff88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">ENGINE: LIVE DSP</text>
+  <rect x="252" y="64" width="142" height="20" rx="10" fill="#22ff88" fill-opacity="0.16" stroke="#22ff88"/>
+  <text x="323" y="78" text-anchor="middle" fill="#22ff88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="bold">● 5.0 CENTER LOCK</text>
+  <!-- Radial FFT Ring -->
+  <g transform="translate(218, 178)" stroke="#22ff88" stroke-width="2.2" opacity="0.85">
+    <circle cx="0" cy="0" r="52" fill="none" stroke-opacity="0.35" stroke-dasharray="6 4"/>
+    <line x1="0" y1="-54" x2="0" y2="-78"/><line x1="27" y1="-47" x2="38" y2="-66"/>
+    <line x1="47" y1="-27" x2="70" y2="-40"/><line x1="54" y1="0" x2="76" y2="0"/>
+    <line x1="47" y1="27" x2="64" y2="37"/><line x1="27" y1="47" x2="36" y2="62"/>
+    <line x1="0" y1="54" x2="0" y2="74"/><line x1="-27" y1="47" x2="-39" y2="68"/>
+    <line x1="-47" y1="27" x2="-66" y2="38"/><line x1="-54" y1="0" x2="-78" y2="0"/>
+    <line x1="-47" y1="-27" x2="-65" y2="-38"/><line x1="-27" y1="-47" x2="-36" y2="-62"/>
+  </g>
+  <!-- Oscilloscope Trace -->
+  <path d="M 38,178 Q 88,138 138,178 T 238,178 T 338,178 T 398,178" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.8"/>
+  <text x="218" y="186" text-anchor="middle" fill="#22ff88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="28" font-weight="bold">5.00</text>
+  <!-- Right: 4 Telemetry Readout Cards -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="428" y="56" width="166" height="86" rx="10" fill="#1a1e29" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="444" y="80" fill="#939db2" font-size="10">SPECTRAL CENTROID</text>
+    <text x="444" y="112" fill="#22d3ee" font-size="22" font-weight="bold">1850 Hz</text>
+    <text x="444" y="130" fill="#939db2" font-size="9.5">Perceived Brightness</text>
+
+    <rect x="606" y="56" width="166" height="86" rx="10" fill="#1a1e29" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="622" y="80" fill="#939db2" font-size="10">SPECTRAL ENTROPY</text>
+    <text x="622" y="112" fill="#fbbf24" font-size="22" font-weight="bold">0.91 bits</text>
+    <text x="622" y="130" fill="#939db2" font-size="9.5">Signal Disorder vs Focus</text>
+
+    <rect x="428" y="156" width="166" height="86" rx="10" fill="#1a1e29" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="444" y="180" fill="#939db2" font-size="10">HARMONIC COHERENCE</text>
+    <text x="444" y="212" fill="#22ff88" font-size="22" font-weight="bold">88.0%</text>
+    <text x="444" y="230" fill="#939db2" font-size="9.5">Chord Alignment Lock</text>
+
+    <rect x="606" y="156" width="166" height="86" rx="10" fill="#1a1e29" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="622" y="180" fill="#939db2" font-size="10">DOMINANT PEAK</text>
+    <text x="622" y="212" fill="#edf1f7" font-size="22" font-weight="bold">440 Hz</text>
+    <text x="622" y="230" fill="#939db2" font-size="9.5">Strongest Live Pitch</text>
+  </g>
+  <rect x="572" y="260" width="200" height="34" rx="8" fill="#1a1e29" stroke="#22ff88" stroke-opacity="0.7"/>
+  <text x="672" y="282" text-anchor="middle" fill="#22ff88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="bold">OPEN LIVE ANALYZER ↗</text>
+</svg>

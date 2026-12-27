@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" role="img" aria-label="01 Bipolar 1 to 10 Affective Scale Deck">
+  <defs>
+    <linearGradient id="bg-deck" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#151924"/>
+      <stop offset="100%" stop-color="#0c0e13"/>
+    </linearGradient>
+    <linearGradient id="slider-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="32%" stop-color="#ff6b35"/>
+      <stop offset="45%" stop-color="#22ff88"/>
+      <stop offset="68%" stop-color="#0ea5e9"/>
+      <stop offset="84%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <radialGradient id="green-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22ff88" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#22ff88" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="300" rx="14" fill="url(#bg-deck)" stroke="#ffffff" stroke-opacity="0.1"/>
+  <circle cx="364" cy="118" r="95" fill="url(#green-glow)"/>
+  <text x="28" y="34" fill="#ff7a2f" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="bold" letter-spacing="1.4">● 1–4 LEFT // TENSION &amp; GRAVITY</text>
+  <text x="364" y="34" text-anchor="middle" fill="#22ff88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="bold" letter-spacing="1.4">● 5 CENTER // GREEN EQUILIBRIUM</text>
+  <text x="772" y="34" text-anchor="end" fill="#22d3ee" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="bold" letter-spacing="1.4">● 6–10 RIGHT // JOY &amp; COHERENCE</text>
+  <!-- 10 Scale Ticks -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">
+    <rect x="24" y="54" width="68" height="62" rx="9" fill="#ff453a" fill-opacity="0.12" stroke="#ff453a" stroke-opacity="0.4"/>
+    <text x="58" y="84" fill="#ff8c6b" font-size="20" font-weight="bold">1</text><text x="58" y="103" fill="#939db2" font-size="9">ABYSS</text>
+    <rect x="99" y="54" width="68" height="62" rx="9" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="133" y="84" fill="#ff8c6b" font-size="20" font-weight="bold">2</text><text x="133" y="103" fill="#939db2" font-size="9">DREAD</text>
+    <rect x="174" y="54" width="68" height="62" rx="9" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="208" y="84" fill="#ff8c6b" font-size="20" font-weight="bold">3</text><text x="208" y="103" fill="#939db2" font-size="9">STRAIN</text>
+    <rect x="249" y="54" width="68" height="62" rx="9" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="283" y="84" fill="#ff8c6b" font-size="20" font-weight="bold">4</text><text x="283" y="103" fill="#939db2" font-size="9">DRIFT</text>
+    <!-- 5 GREEN CENTER GLOW -->
+    <rect x="324" y="50" width="76" height="70" rx="11" fill="#22ff88" fill-opacity="0.22" stroke="#22ff88" stroke-width="2"/>
+    <text x="362" y="86" fill="#6effb0" font-size="24" font-weight="bold">5</text><text x="362" y="106" fill="#86efac" font-size="9.5" font-weight="bold">CENTER</text>
+    <rect x="407" y="54" width="68" height="62" rx="9" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="441" y="84" fill="#67e8f9" font-size="20" font-weight="bold">6</text><text x="441" y="103" fill="#939db2" font-size="9">LIFT</text>
+    <rect x="482" y="54" width="68" height="62" rx="9" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="516" y="84" fill="#67e8f9" font-size="20" font-weight="bold">7</text><text x="516" y="103" fill="#939db2" font-size="9">GLOW</text>
+    <rect x="557" y="54" width="68" height="62" rx="9" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="591" y="84" fill="#67e8f9" font-size="20" font-weight="bold">8</text><text x="591" y="103" fill="#939db2" font-size="9">BLOOM</text>
+    <rect x="632" y="54" width="68" height="62" rx="9" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="666" y="84" fill="#67e8f9" font-size="20" font-weight="bold">9</text><text x="666" y="103" fill="#939db2" font-size="9">RADIANT</text>
+    <rect x="707" y="54" width="68" height="62" rx="9" fill="#fbbf24" fill-opacity="0.14" stroke="#fbbf24" stroke-opacity="0.5"/>
+    <text x="741" y="84" fill="#fbbf24" font-size="20" font-weight="bold">10</text><text x="741" y="103" fill="#fbbf24" font-size="9">PEAK JOY</text>
+  </g>
+  <!-- Bipolar Slider Track -->
+  <rect x="28" y="148" width="744" height="14" rx="7" fill="url(#slider-grad)"/>
+  <circle cx="362" cy="155" r="14" fill="#f8fafc" stroke="#0c0e13" stroke-width="3"/>
+  <circle cx="362" cy="155" r="18" fill="none" stroke="#22ff88" stroke-opacity="0.65" stroke-width="2"/>
+  <!-- Bottom Score & CTA Bar -->
+  <line x1="28" y1="192" x2="772" y2="192" stroke="#ffffff" stroke-opacity="0.08"/>
+  <rect x="28" y="212" width="388" height="46" rx="10" fill="#07090d" stroke="#22ff88" stroke-opacity="0.35"/>
+  <text x="48" y="242" fill="#22ff88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="bold">5.00</text>
+  <text x="122" y="240" fill="#939db2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="bold" letter-spacing="0.8">NEUTRAL EQUILIBRIUM // GREEN LOCK</text>
+  <rect x="572" y="216" width="200" height="38" rx="9" fill="#16a34a" stroke="#22ff88" stroke-opacity="0.7"/>
+  <text x="672" y="240" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="bold" letter-spacing="1.2">LAUNCH V2 SCALE ↗</text>
+</svg>
